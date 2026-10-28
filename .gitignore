@@ -30,7 +30,3 @@ demos/awrgroup-site-upload/
 demos/awrgroup-site-upload.zip
 demos/awrgroup-patch.zip
 
-# Home purchase tracker: plaintext data and source notes stay local.
-# Only the encrypted home/data.enc.json is committed (see home/encrypt.mjs).
-home/data.json
-home/notes.md
