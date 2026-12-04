@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A smart calendar wanted my photos on a server I knew nothing about. With an old Raspberry Pi and some AI help, I replaced it with one that never leaves my house.">
+    <title>Other People's Servers Suck | Steven Dias's Blog</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="../../css/blog.css">
+    <script src="../../js/shared.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2><a href="../" class="home-page-redirect">Steven Dias's Blog</a></h2>
+        </header>
+        <main>
+            <article>
+                <h2>Other People's Servers Suck, If You Know How to Replace Them</h2>
+                <time datetime="2026-12-04">December 4, 2026</time>
+
+                <p class="lead">Yes, the title is clickbait. The cloud gave us startups, small businesses, and a world where nobody has to run their own anything. But it also means a lot of our stuff lives on servers we know nothing about, run by companies whose privacy policy is the bare minimum needed to sell in the US.</p>
+
+                <p>I found that out from a calendar.</p>
+
+                <p>I was given a smart calendar last year, and I was in a way excited about it. My girlfriend and I share a room at home where we both have our desks and work remote, and at times our meetings overlap. A joint calendar where we marked the meetings we needed to talk in solved that.</p>
+
+                <p>But the budget tablet that it is could do more. Like most Google Homes, Alexas, and even smart picture frames these days, it could display photos. The catch: no SD card. Instead, you upload your pictures through their third-party app, to then sit on a Chinese server. That on its own isn't wrong, until you read their data privacy policy.</p>
+
+                <figure class="bare">
+                    <img src="static/before.webp" alt="Photos leaving a house through a phone app and traveling to a faraway cloud server" width="1400" height="788">
+                </figure>
+
+                <p>So I went 9 months without really using it.</p>
+
+                <hr>
+
+                <p>Then one day, like many others of late, I wondered: what if I threw AI at my problem again? I'd been disappointed that my Samsung TV couldn't be messed with the way other people's could once they found out most smart TVs run Android under the hood. A few commands on my local network and... oh yeah, Android.</p>
+
+                <p>Could I have properly learned ADB, the Android Debug Bridge that lets you talk to these devices over Wi-Fi? Sure. I didn't care. My goal wasn't to learn, it was to put my vacation photos in rotation in the house.</p>
+
+                <p>Quickly, I pulled up an old Raspberry Pi and, with an SD card, built a local network web app to display the calendar, then all my pictures, then the weather, then a controller for the lights, now a controller for the temperature. New device connects to the network? "There's a spy creeping around here" blasts from its speaker.</p>
+
+                <figure class="bare">
+                    <img src="static/after.webp" alt="A Raspberry Pi inside the house wired to the calendar, lights and thermostat, with its line to the cloud server cut" width="1400" height="788" loading="lazy">
+                </figure>
+
+                <p>The pictures all have dates on them now, so around holidays and different times of year it shows the ones that fit.</p>
+
+                <p>The original app, deleted. The device's access to the internet, blocked.</p>
+
+                <hr>
+
+                <p>I remember when my parents didn't like that Facebook had a single picture of mine. Now everyone in their generation overshares every vacation, grandson, and meal on the platform. They didn't put it all there because they were OK with it. At some point the convenience of the whole thing made them overlook the security of it.</p>
+
+                <p>That's the part AI changed. I've written before about <a href="/blog/bring-your-own-database/">bringing your own database</a> and the dawn of ephemeral apps. They're never going to replace the commercial ones for most people. But setting up your own home server is cheap now, and when it's just to make your own life easier, it doesn't need branding or styling or anyone else's approval.</p>
+
+                <p>The problem was never that we didn't want to have things ourselves, it was that we didn't want to go through the effort.</p>
+
+                <p>The calendar on my desk doesn't talk to anyone outside my house anymore, and my vacation photos are still in rotation.</p>
+            </article>
+            <aside>
+                Written by <b>Steven Dias</b>
+            </aside>
+        </main>
+        <footer>
+            <p>© <span id="year"></span> Steven Dias</p>
+        </footer>
+    </div>
+</body>
+</html>

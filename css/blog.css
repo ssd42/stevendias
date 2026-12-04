@@ -1,3 +1,6 @@
+/* Fonts: Newsreader for article prose, JetBrains Mono for code */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
 /* Reset & Base */
 * {
     margin: 0;
@@ -94,6 +97,22 @@ time {
     color: #3b82f6;
 }
 
+/* "New" badge on the latest post (added by js/shared.js, under 14 days old) */
+.new-badge {
+    display: inline-block;
+    vertical-align: 0.15em;
+    margin-left: 0.6rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #e8f0f8;
+    color: #4F7FAE;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
 /* Blog Post Styles */
 article {
     margin-bottom: 4rem;
@@ -115,10 +134,22 @@ article time {
     border-bottom: 1px solid #e4e4e7;
 }
 
+article p,
+article li {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-size: 1.1875rem;
+    line-height: 1.7;
+    color: #27272a;
+}
+
 article p {
     margin-bottom: 1.5rem;
-    line-height: 1.8;
-    color: #27272a;
+}
+
+article p.lead {
+    font-size: 1.375rem;
+    line-height: 1.55;
+    color: #18181b;
 }
 
 article h3 {
@@ -153,50 +184,93 @@ article ul, article ol {
 
 article li {
     margin-bottom: 0.5rem;
+    padding-left: 0.25rem;
+}
+
+article li::marker {
+    color: #4F7FAE;
 }
 
 article code {
     background: #f4f4f5;
     padding: 0.2em 0.45em;
     border-radius: 4px;
-    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-    font-size: 0.875em;
-    color: #e11d48;
+    font-family: 'JetBrains Mono', 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 0.85em;
+    color: #be123c;
     border: 1px solid #e4e4e7;
 }
 
+/* Code blocks: dark panel, colors from highlight.js (github-dark) */
 article pre {
-    background: #fafafa;
-    border: 1px solid #e4e4e7;
-    border-radius: 8px;
-    padding: 1.25rem;
+    position: relative;
+    background: #0d1117;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 2.25rem 1.5rem 1.5rem;
     overflow-x: auto;
-    margin-bottom: 1.5rem;
-    line-height: 1.6;
+    margin: 2rem 0;
+    line-height: 1.65;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.35);
 }
 
-article pre code {
+article pre[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 0.6rem;
+    right: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8b949e;
+}
+
+article pre code,
+article pre code.hljs {
+    display: block;
     background: none;
     padding: 0;
     border-radius: 0;
-    color: #18181b;
+    color: #e6edf3;
+    font-family: 'JetBrains Mono', 'SF Mono', 'Monaco', 'Consolas', monospace;
     font-size: 0.875rem;
     border: none;
+    overflow: visible;
 }
 
+/* Pull quote */
 article blockquote {
-    border-left: 3px solid #d4d4d8;
-    padding-left: 1.5rem;
-    margin: 2rem 0;
-    color: #52525b;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.375rem;
+    line-height: 1.5;
     font-style: italic;
+    color: #1e3a5f;
+    background: #f5f8fc;
+    border-left: 4px solid #4F7FAE;
+    border-radius: 0 10px 10px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
 }
 
 article img {
+    display: block;
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: 10px;
     margin: 0;
+}
+
+/* Full-width image with no frame (header art, illustrations) */
+article figure.bare {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+article figure.bare img {
+    border-radius: 12px;
+    box-shadow: 0 16px 40px -18px rgba(15, 23, 42, 0.45);
 }
 
 article figure {
@@ -217,10 +291,19 @@ article figcaption {
     line-height: 1.6;
 }
 
+/* Section break: centered dots instead of a rule */
 article hr {
     border: none;
-    border-top: 1px solid #e4e4e7;
     margin: 3rem 0;
+    text-align: center;
+    overflow: visible;
+}
+
+article hr::after {
+    content: "\00B7\00A0\00A0\00B7\00A0\00A0\00B7";
+    color: #a1a1aa;
+    font-size: 1.5rem;
+    letter-spacing: 0.4em;
 }
 
 /* Aside/Author Section */
@@ -262,6 +345,22 @@ footer {
 
     article h2 {
         font-size: 1.875rem;
+    }
+
+    article p,
+    article li {
+        font-size: 1.125rem;
+    }
+
+    article p.lead,
+    article blockquote {
+        font-size: 1.25rem;
+    }
+
+    article pre {
+        margin-left: -0.5rem;
+        margin-right: -0.5rem;
+        padding: 2.25rem 1rem 1.25rem;
     }
 
     .article-enumerator {

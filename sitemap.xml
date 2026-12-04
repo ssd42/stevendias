@@ -17,5 +17,17 @@
   </url>
 
   <!-- Blog Posts -->
+  <url>
+    <loc>https://stevendias.com/blog/other-peoples-servers/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stevendias.com/blog/bring-your-own-database/</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
 
 </urlset>

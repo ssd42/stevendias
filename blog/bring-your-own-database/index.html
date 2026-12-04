@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI made building tiny apps easy, but hosting them is still hard. Bring Your Own Database lets users keep their data in their own cloud storage.">
+    <title>Bring Your Own Database | Steven Dias's Blog</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="../../css/blog.css">
+    <script src="../../js/shared.js"></script>
+    <!-- Syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" onload="hljs.highlightAll()"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2><a href="../" class="home-page-redirect">Steven Dias's Blog</a></h2>
+        </header>
+        <main>
+            <article>
+                <h2>Bring Your Own Database</h2>
+                <time datetime="2026-11-03">November 3, 2026</time>
+
+                <figure class="bare">
+                    <img src="static/cloud-sync.webp" alt="A phone, a laptop and a character sheet all connected to a single cloud folder" width="1400" height="788">
+                </figure>
+
+                <p class="lead">There's this thought that's been on my mind a bit.</p>
+
+                <p>Every AI company is pushing the dawn of built-in-house apps. Paying for third-party tools is a thing of the past. Every company is going to just quickly build what they need, and it will be fast and low cost, and solve all their problems, and those pesky expensive engineers that need coffee to operate will no longer be needed.</p>
+
+                <p>Except the industry finally got to the place where they realized that isn't true. That <b>maintaining software is usually the hardest part, not building it.</b> That software engineers weren't just coders, and were in fact the architects, engineers and bricklayers of the entire software process.</p>
+
+                <p>Turns out, just because we've been able to automate the bricklayers for most of the repeatable work in software engineering, we don't need to get rid of the rest of the engineers. Not only are they still needed, but more than ever, the careful and experienced ones with an understanding of detailed patterns are needed to check not whether the syntax of a PR is correct, but whether the business logic is, and whether the AI understood its tasks well enough to actually behave as it's supposed to.</p>
+
+                <hr>
+
+                <p>Rant aside, it really has never been easier to build software. We're in the age of the ephemeral app: a few scripts, a quick UI, and a repeated task just goes away. In the last year alone I've built:</p>
+                <ul>
+                    <li>a smart calendar that syncs across my devices</li>
+                    <li>a security tool for my home server</li>
+                    <li>pages for building stories and worlds for my RPG campaigns</li>
+                    <li>a tracker for my childhood collections, with prices, quantities and versions</li>
+                    <li>daily briefings on sports, news and whatever else I'm following</li>
+                    <li>a library of quotes from books I've read, with one showing up on my calendar each day</li>
+                    <li>a handful of cooking skills</li>
+                    <li>and, somewhere in there, a company</li>
+                </ul>
+
+                <p>I could go on. And that's the problem.</p>
+
+                <p>This is all nice for an engineer with arguably too much excitement and free time. But what about everyone else? It's never been easier to build software, but what about the willingness to understand how things work? How to deal with good UX, feature creep, package updates and so on.</p>
+
+                <p>It's easy to think it's never been easier, but being in tech keeps you in a bubble. Most people these days don't have a desktop. And outside of college students, many barely own a laptop; their phone or tablet is where most households stop these days.</p>
+
+                <hr>
+
+                <blockquote>"What's the point of all this then? I thought this was called Bring Your Own Database."</blockquote>
+
+                <p>The point of it is that in the world of ephemeral products, they no longer need to be ephemeral. We no longer need to set up our backend and frontend servers, configure DNS, set up GitHub Pages, or care about API keys, usage limits, DDoS or storage limitations. It's difficult to do so.</p>
+
+                <p>What we can do is make the app available for download with a quick installer.</p>
+
+                <blockquote>"But Steven, this is the cloud age and the age of the internet. Why would I install something like that on my laptop and then not have access to it on my phone?"</blockquote>
+
+                <p>And my answer to that is: fair point, it's an issue for me as well. I built a D&amp;D tool a few months ago and had a variety of friends asking to use it for their games. However, it just lived on either their device or in browser local storage, which, beyond not being the safest, just wasn't convenient.</p>
+
+                <figure class="bare">
+                    <img src="static/rpg-table.webp" alt="An isometric tabletop RPG night with dice, character sheets and a tablet" width="1400" height="788" loading="lazy">
+                </figure>
+
+                <p>So, trying to move fast, I just spun up a quick DB on render.com for it. However, beyond the 30 days of free storage, something like that costs money to keep up for others. So, looking at alternatives, I remembered how older apps from back in the day functioned: other RPG tools that relied on Patreon money and operated on slim margins. They all offered the same thing: <i>"Connect your Google Drive for free storage."</i></p>
+
+                <p>We all have cloud storage in one manner or another; the tech giants make sure you're in their ecosystem and provide something. The integration of it is simple enough:</p>
+
+<pre data-lang="pseudocode"><code class="language-javascript">// The whole "backend" is a JSON file the user owns.
+// No server, no database, no API keys to protect.
+
+// 1. Local first: always works, even offline
+saveLocal(data)   -&gt; IndexedDB (falls back to localStorage)
+export(data)      -&gt; download "my-character.json" to their device
+import(file)      -&gt; read the JSON back in and render it
+
+// 2. Bring your own Drive: same JSON, synced to their cloud
+connect():
+    load Google sign-in (accounts.google.com/gsi/client)
+    ask for scope "drive.appdata"   // a hidden app folder; we can only see our own file
+    keep the access token in memory only
+
+save(data):
+    file = find "campaign-data.json" in their Drive
+    body = { version, updatedAt, appVersion, data }
+    file exists ? PATCH it : POST a new one
+
+load():
+    file = find "campaign-data.json" in their Drive
+    download it, check the shape, render it</code></pre>
+
+                <p>This allowed us to easily just have the app available via a free GitHub Pages URL, and the integration with their Drive allowed me to just keep a JSON file on their device or in their Drive and have them manage multiple characters with it.</p>
+
+                <hr>
+
+                <p><b>Is this a great pattern for software at scale?</b> Of course not. But for tiny apps to be shared across the internet, for people to help each other out with tools from their more tech-savvy or tech-curious friends? Absolutely. I've been using this pattern a lot in the last few months, and intend to do so more in the future.</p>
+
+                <p>However, this isn't a fix-all. AI made coding and building software easier, but it didn't make hosting and maintaining any easier. That's still the hard part. BYODB brings to the forefront a world where, if we as a whole can agree on a single plug-and-play pattern for it, we could easily just share ideas, tools, and ephemeral or niche projects. The world is ever changing, and the patterns that were bad yesterday can find a good use case today.</p>
+            </article>
+            <aside>
+                Written by <b>Steven Dias</b>
+            </aside>
+        </main>
+        <footer>
+            <p>© <span id="year"></span> Steven Dias</p>
+        </footer>
+    </div>
+</body>
+</html>
