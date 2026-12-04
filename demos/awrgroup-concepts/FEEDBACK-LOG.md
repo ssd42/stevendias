@@ -484,3 +484,51 @@ St Y**, and the **Woolworth scope**. Plus four deployment decisions: the real
 domain (canonical/OG currently guess `awrgroup.com`), the `noindex` launch
 switch, the asset path prefix, and stripping the `TO CONFIRM WITH AWR` comments
 so they don't ship in public page source.
+
+---
+
+## Round 13 — About photo retouched (2026-10-15)
+
+Ronald's "Picture No Good" is resolved. Steven ran the photo through Gemini to
+remove the "PLEASE CURB YOUR DOG" sign.
+
+### Finding the right source
+
+The site had `cabrini-facade-detail.webp` (1050×1400) and its 600w variant, but
+neither is an original. Matched the webp against the full-resolution shoot in
+`Images_from_sites/250 Cabrini/` using a perceptual hash with EXIF rotation
+applied — **exact match, distance 0**: `Photo Aug 20 2026, 1 09 42 PM.jpg`,
+4284×5712. Same 3:4 aspect, so the webp was a straight downscale, no crop.
+That original went to Gemini rather than a downscaled copy.
+
+### What came back
+
+Gemini returned **896×1195** — smaller than the 1050×1400 the site was using.
+Checked whether the retouch could be patched onto the full-res original instead:
+**no.** The diff is global, not local — 16.85% of pixels changed by >60, spread
+evenly across all four quadrants (mean diff 28–41 per quadrant). Gemini
+regenerated the whole frame, so compositing a patch would leave a visible seam
+in grain and colour.
+
+So the output is used directly **at its native 896×1195 — not upscaled.** Better
+to serve fewer real pixels than invented ones, and it avoids double resampling
+(my upscale, then the browser's).
+
+| # | Change | Where |
+| - | ------ | ----- |
+| 1 | `cabrini-facade-detail.webp` regenerated from the retouched JPEG — **896×1195**, 293 KB | `../awrgroup-assets/web/projects/` |
+| 2 | `cabrini-facade-detail-sm.webp` regenerated — 600×801, 103 KB | same |
+| 3 | srcset descriptor `1050w` → **`896w`** to match the real file width | `04-hybrid.html` |
+| 4 | Retouched original archived | `../awrgroup-assets/source/about-photo/` |
+
+Descriptor audit re-run across every `srcset` candidate: **0 mismatches**.
+Verified in a browser at the real `/custom/` layout — sign gone, image in full
+colour, 1947 badge still positioned correctly.
+
+### Note on resolution
+
+At 1440px the About slot renders ~613 CSS px; at DPR 2 that wants ~1226 real
+pixels and we now supply 896. Slightly under on a retina desktop, imperceptible
+on mobile. If it ever looks soft, the fix is re-running the retouch at higher
+resolution — the 4284×5712 original is archived and the sign is in a small part
+of the frame.

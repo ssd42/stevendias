@@ -12,10 +12,15 @@
 
 # Blog drafts and ideas
 blog-ideas.md
+blog-draft*.md
 
 # AWR raw client photography (1.1GB of originals — web-sized copies live in
 # demos/awrgroup-assets/web/projects/)
 demos/awrgroup-concepts/Images_from_sites/
+
+# AWR retouching scratch (Gemini inputs/outputs); the final retouched photo
+# lives in demos/awrgroup-assets/source/about-photo/
+demos/awrgroup-assets/retouch/
 
 # Playwright MCP scratch output
 .playwright-mcp/
