@@ -83,7 +83,17 @@ window.addEventListener('DOMContentLoaded', function() {
         const badge = document.createElement('span');
         badge.className = 'new-badge';
         badge.textContent = 'New';
-        latest.querySelector('.article-title').appendChild(badge);
+        // Keep the badge on the same line as the title's last word, so it
+        // never wraps onto a line by itself.
+        const title = latest.querySelector('.article-title');
+        const text = title.textContent.trimEnd();
+        const cut = text.lastIndexOf(' ') + 1;
+        const tail = document.createElement('span');
+        tail.style.whiteSpace = 'nowrap';
+        tail.textContent = text.slice(cut);
+        tail.appendChild(badge);
+        title.textContent = text.slice(0, cut);
+        title.appendChild(tail);
     }
 });
 
