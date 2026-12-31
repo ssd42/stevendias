@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sing the word</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A sing-a-lyric party game in English or Spanish. Flip a word, then sing any song lyric that has it in it.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d3bd1,#0d1650);--ink:#fff;--card:light-dark(#fff,#f6f3ec);--cink:#111530;--acc:#ffd23f;--hot:#ff5a4e;--soft:light-dark(rgba(255,255,255,.16),rgba(255,255,255,.1))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:999px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.scr{position:fixed;inset:0;display:none;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.scr.on{display:grid}
+.disp{font-family:Bungee,Impact,sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#setup{grid-template-rows:minmax(0,1fr) auto;padding-bottom:0}
+#sbody{overflow:auto;width:100%;max-width:920px;margin:0 auto;padding-bottom:24px}
+#stop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin:8px 0 6px}
+#setup h1{font-size:clamp(36px,7vw,60px);line-height:1.02;margin:0}
+#intro{margin:0 0 18px;font-size:17px;opacity:.85;max-width:60ch}
+#lang{position:relative;display:grid;grid-template-columns:1fr 1fr;width:128px;background:var(--soft);padding:4px;font-weight:700;flex:none}
+#lang span{position:relative;z-index:1;display:grid;place-items:center;transition:color .2s}
+#lang i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--acc);transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}
+#lang span:first-child,#lang[aria-checked=true] span:last-child{color:#111530}
+#lang[aria-checked=true] span:first-child{color:inherit}
+#lang[aria-checked=true] i{transform:translateX(100%)}
+.box{background:var(--card);color:var(--cink);border-radius:24px;padding:20px;margin-top:14px}
+.box h2{font-size:18px;margin:0 0 4px}
+.box p{margin:0 0 12px;opacity:.7;font-size:15px}
+.hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.hd h2{margin:0;flex:1 0 auto}
+#total{font-weight:700;font-size:15px;opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#eceaf3;color:#111530;padding:0 16px;font-weight:500;display:flex;align-items:center;gap:8px}
+.chip small{opacity:.6;font-size:13px}
+.chip[aria-pressed=true]{background:#1d3bd1;color:#fff}
+.ghost{background:#eceaf3;color:#111530;padding:0 18px;font-weight:500;min-height:44px}
+#custom{width:100%;min-height:90px;font:16px/1.4 Rubik,system-ui,sans-serif;border:2px solid #d6d3e2;border-radius:14px;padding:12px;background:#fff;color:#111530}
+#sfoot{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:14px 0 max(14px,env(safe-area-inset-bottom));margin:0 calc(-1*max(16px,env(safe-area-inset-left)));background:var(--bg);box-shadow:0 -10px 24px rgba(0,0,0,.18)}
+#start{background:var(--acc);color:#111530;font-size:22px;font-weight:700;padding:0 40px;min-height:64px;min-width:min(320px,80vw)}
+#warn{width:100%;text-align:center;font-weight:500;margin:0}
+</style>
+<section class="scr on" id="setup" aria-label="Setup">
+  <div id="sbody">
+    <div id="stop">
+      <h1 class="disp" data-i="title">Sing the word</h1>
+      <button id="lang" type="button" role="switch" aria-checked="false" aria-label="Español"><span>EN</span><span>ES</span><i></i></button>
+    </div>
+    <p id="intro" data-i="intro">Flip a word, then sing any song lyric that has it in it.</p>
+
+    <div class="box">
+      <div class="hd"><h2 data-i="packs">Packs</h2><span id="total"></span><button class="ghost" id="allBtn" type="button" data-i="all">All</button><button class="ghost" id="noneBtn" type="button" data-i="none">None</button></div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="box">
+      <h2 data-i="yw">Your own words</h2>
+      <p data-i="ywp">Separate them with commas or new lines. They stay saved on this device.</p>
+      <textarea id="custom" placeholder="disco, tambourine, grandma"></textarea>
+    </div>
+
+    <div class="box">
+      <h2 data-i="dsp">Card</h2>
+      <div class="chips" id="dOpts"></div>
+      <h2 data-i="timer" style="margin-top:18px">Timer on every card</h2>
+      <p data-i="timerp">Off by default. The countdown button in the game always works.</p>
+      <div class="chips" id="tOpts"></div>
+    </div>
+  </div>
+  <div id="sfoot">
+    <p id="warn" hidden data-i="pick">Pick at least one pack</p>
+    <button id="start" type="button" data-i="start">Start game</button>
+  </div>
+</section>
+
+<style>
+#game{grid-template-rows:auto minmax(0,1fr) auto;gap:12px;width:100%;max-width:1240px;margin:0 auto;user-select:none}
+#gtop{display:flex;align-items:center;gap:10px;padding-right:56px}
+.pill{background:var(--soft);padding:0 18px;font-weight:500;display:flex;align-items:center;gap:8px}
+#count{flex:1;text-align:center;font-variant-numeric:tabular-nums;font-weight:500;opacity:.85;white-space:nowrap}
+.ico{width:48px;padding:0;display:grid;place-items:center}
+.ico svg{width:22px;height:22px}
+#stage{display:grid;place-items:center}
+#card{position:relative;width:min(100%,960px);height:min(100%,600px);min-height:240px;background:var(--card);color:var(--cink);border-radius:clamp(20px,3vw,36px);box-shadow:0 14px 0 rgba(0,0,0,.18),0 30px 60px rgba(0,0,0,.25);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(16px,3vw,32px);overflow:hidden;cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),opacity .2s}
+#card.out{transform:translateX(-30%) rotate(-6deg);opacity:0;transition:transform .16s ease-in,opacity .16s}
+#card.in{transform:translateX(30%) rotate(6deg);opacity:0;transition:none}
+#card.timeup{background:var(--hot);color:#fff}
+#tag{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:15px;opacity:.6}
+#word{display:grid;grid-template-rows:minmax(0,1fr);padding:4px 0}
+#word .w{display:grid;place-items:center;text-align:center;font-size:clamp(48px,min(13vw,26vh),170px);line-height:1;overflow-wrap:anywhere}
+#word .w.up{display:none;transform:rotate(180deg)}
+#word.long .w{font-size:clamp(34px,min(8.5vw,18vh),120px)}
+#word.two{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+#word.two .w{font-size:clamp(40px,min(14vw,15vh),160px)}
+#word.two.long .w{font-size:clamp(28px,min(8.5vw,11vh),110px)}
+#word.two .w.up{display:grid;border-top:2px dashed color-mix(in srgb,currentColor 18%,transparent)}
+#hint{text-align:center;font-size:14px;opacity:.55}
+#word.two~#hint{display:none}
+#cd{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--acc);color:#111530;display:none;place-items:center;font-size:44px;box-shadow:0 6px 0 rgba(0,0,0,.15);pointer-events:none}
+#cd.on{display:grid}
+#card.timeup #cd{background:#fff;color:var(--hot)}
+#bar{position:absolute;left:0;bottom:0;height:12px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0)}
+#gfoot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;width:min(100%,760px);margin:0 auto}
+#gfoot button{min-height:64px;font-size:19px;font-weight:700;padding:0 22px}
+#back{background:var(--soft)}
+#next{background:var(--acc);color:#111530;font-size:22px!important}
+#cdBtn{background:var(--hot);color:#fff;display:flex;align-items:center;gap:8px}
+#cdBtn svg{width:24px;height:24px}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);background:#111530;color:#fff;padding:12px 20px;border-radius:999px;font-weight:500;transition:transform .25s;z-index:9;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+</style>
+<section class="scr" id="game" aria-label="Game">
+  <div id="gtop">
+    <button class="pill" id="menu" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span data-i="setupB">Setup</span></button>
+    <span id="count"></span>
+    <button class="pill ico" id="fsBtn" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+  <main id="stage">
+    <div id="card" role="button" tabindex="0" aria-label="Next word">
+      <div id="tag"><span id="packName"></span><span id="timerTxt"></span></div>
+      <div id="word" class="disp"><span class="w up" aria-hidden="true"></span><span class="w" aria-live="polite"></span></div>
+      <div id="hint" data-i="hint">Tap the card for the next word</div>
+      <div id="cd" class="disp" aria-live="polite"></div>
+      <div id="bar"></div>
+    </div>
+  </main>
+  <div id="gfoot">
+    <button id="back" type="button" data-i="back">Back</button>
+    <button id="next" type="button" data-i="next">Next</button>
+    <button id="cdBtn" type="button" aria-label="Start countdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6l1.5-1.5"/></svg>10</button>
+  </div>
+</section>
+<div id="toast"></div>
+
+<script>
+{
+const P = {
+  'Classics': 'baby,tonight,forever,dream,world,life,dance,sing,song,music,radio,fire,light,free,wild,young,crazy,happy,alone,together,remember,believe,change,wait,stay,tomorrow,yesterday,story,name,home,feeling,rock,roll,shine,lost,found,better,never,always,nothing,everything,everybody,somebody,nobody,little,real,right,wrong,high,low,fast,slow,run,fall,fly,dreams,hope,magic,boy,girl,man,woman,friend,people,town,secret,game,party,start,end',
+  'Love & heartbreak': 'love,heart,kiss,hold,touch,lover,darling,honey,sweetheart,goodbye,hello,cry,tears,broken,lonely,miss,forgive,promise,ring,marry,wedding,crush,jealous,sorry,lie,truth,apart,beautiful,perfect,angel,devil,desire,need,want,mine,yours,smile,fool,chance,heartbreak,romance,valentine,soulmate,ex,forget,leave,lovesick,trust,butterflies,hug,date,breakup',
+  'Party & night': 'party,night,drink,bottle,shots,weekend,Friday,Saturday,midnight,morning,floor,DJ,beat,bass,loud,lights,champagne,celebrate,alive,jump,shake,move,groove,sweat,neon,city,downtown,club,disco,boogie,crowd,hands up,rhythm,speakers,volume,last call,afterparty,taxi,limousine,VIP,dress,heels,glitter',
+  'Sky & weather': 'sun,moon,stars,sky,rain,storm,thunder,lightning,snow,wind,cloud,rainbow,sunshine,summer,winter,spring,autumn,cold,hot,heat,ice,fog,hurricane,sunset,sunrise,heaven,galaxy,rocket,space,planet,earth,shadow,breeze,flood,drought,tornado,season,dawn,daylight,starlight,moonlight,shooting star,weather,umbrella',
+  'Colors': 'red,blue,yellow,green,black,white,purple,pink,orange,gold,silver,gray,brown,violet,scarlet,crimson,color,neon,golden,blonde,brunette,navy,turquoise,emerald,velvet',
+  'Places & travel': 'California,New York,Texas,Paris,London,Tokyo,Hollywood,Mexico,Jersey,Brooklyn,Memphis,Nashville,Georgia,Alabama,Tennessee,Chicago,Miami,Vegas,Detroit,Philadelphia,Boston,America,Africa,Jamaica,Rome,Kansas,Carolina,Hawaii,Portugal,Lisbon,train,plane,highway,road,bus,ticket,map,airport,border,mountain,valley,beach,island,river,ocean,sea,desert,street,country,home town,suitcase,passport,postcard,station',
+  'Body': 'eyes,hands,feet,face,hair,lips,skin,bones,blood,head,mind,soul,shoulder,arms,legs,knees,fingers,back,breath,voice,teeth,tongue,heartbeat,belly,neck,hips,chest,tattoo',
+  'Time & numbers': 'one,two,three,four,five,six,seven,eight,nine,ten,twelve,twenty,hundred,thousand,million,first,last,second,minute,hour,day,week,year,Monday,Tuesday,Wednesday,Thursday,Sunday,January,April,June,July,September,December,birthday,Christmas,New Year,clock,o\'clock,century,decade,history,future,past,now,again,once',
+  'Food & drink': 'sugar,honey,candy,cake,cherry,peach,apple,lemon,lemonade,strawberry,banana,whiskey,wine,beer,tequila,coffee,tea,milk,bread,pie,chocolate,cream,cookie,pizza,salt,pepper,spice,sweet,juice,coconut,water,cereal,butter,potato,tomato,ketchup,bubblegum,lollipop,cinnamon,vanilla,popcorn,breakfast,dinner,kitchen',
+  'Animals & nature': 'dog,cat,bird,horse,tiger,lion,eagle,snake,wolf,bear,butterfly,bee,fish,shark,monkey,pony,dove,crow,blackbird,tree,flower,rose,garden,forest,field,grass,leaves,seed,stone,waterfall,wave,sand,diamond,dirt,fox,rabbit,elephant,spider,dragon,unicorn,chicken,cow,pig,duck,whale,dolphin',
+  'Feelings & attitude': 'proud,brave,scared,afraid,angry,tired,bored,nervous,strong,weak,lucky,cool,bad,good,dangerous,famous,rich,poor,hungry,thirsty,sober,confident,shy,wasted,blessed,grateful,stressed,hurt,heal,peace,war,fight,freedom,power,pride,shame,fear,joy,pain,laugh,scream,shout,whisper,breathe',
+  'Things & places': 'car,truck,bike,boat,phone,TV,window,door,wall,house,bed,room,church,school,bar,money,dollar,guitar,piano,drum,bell,mirror,picture,letter,key,chair,table,shoes,jeans,hat,jacket,crown,chain,necklace,blanket,pillow,couch,porch,roof,stairs,elevator,gate,fence,bridge,tower,castle,hotel,motel,jail,hospital,grocery store,gas station,mailbox,candle,lighter,paper,pen,book,photograph,camera,bottle cap',
+  'Hard mode': 'telephone,electric,paradise,ghost,hero,superstar,champion,machine,robot,alien,pirate,cowboy,soldier,king,queen,prince,princess,doctor,teacher,preacher,thief,sailor,spaceman,circus,carnival,revolution,satellite,volcano,avalanche,kaleidoscope,tambourine,lullaby,symphony,poison,medicine,vitamin,karma,gravity,oxygen,chemistry,mathematics,science,lottery,jackpot,casino,parachute,submarine,tornado warning,earthquake,cinderella,mermaid,vampire,zombie,witch,wizard,genie,tuxedo,bikini,sombrero,boomerang,yo-yo,trampoline,escalator,microphone,headphones,cassette,vinyl,jukebox,television,internet,computer,email,selfie'
+};
+const PES = {
+  'Classics': 'bebé,esta noche,siempre,nunca,sueño,soñar,mundo,vida,bailar,cantar,canción,música,radio,fuego,luz,libre,loco,loca,feliz,solo,juntos,recordar,creer,cambiar,esperar,mañana,ayer,hoy,historia,nombre,casa,sentir,brillar,perdido,encontrar,mejor,nada,todo,todos,alguien,nadie,pequeño,grande,verdad,mentira,alto,rápido,lento,correr,caer,volar,esperanza,magia,chico,chica,hombre,mujer,amigo,gente,pueblo,secreto,juego,empezar,final,ojalá,destino,camino,mirada,palabra',
+  'Love & heartbreak': 'amor,corazón,beso,besar,abrazo,tocar,amante,cariño,mi vida,mi amor,adiós,hola,llorar,lágrimas,roto,soledad,extrañar,perdonar,promesa,casarse,boda,celos,perdón,mentir,lejos,bonita,hermosa,perfecto,ángel,diablo,deseo,necesitar,querer,mío,tuyo,sonrisa,tonto,oportunidad,romance,enamorado,olvidar,dejar,confianza,mariposas,cita,traición,volver,despedida,te quiero,te amo,mi cielo,corazón roto',
+  'Party & night': 'fiesta,noche,trago,botella,fin de semana,viernes,sábado,medianoche,madrugada,pista,DJ,ritmo,bajo,fuerte,luces,champán,celebrar,vivo,saltar,mover,menear,perreo,reggaetón,sudar,ciudad,discoteca,manos arriba,volumen,dale,baila,salsa,bachata,cumbia,merengue,tacones,vestido,brillo,bailando,rumba,party,hasta abajo,la cuenta',
+  'Sky & weather': 'sol,luna,estrellas,cielo,lluvia,tormenta,trueno,relámpago,nieve,viento,nube,arcoíris,verano,invierno,primavera,otoño,frío,calor,hielo,niebla,huracán,atardecer,amanecer,paraíso,galaxia,cohete,espacio,planeta,tierra,sombra,brisa,tornado,estación,alba,día,luz de luna,estrella fugaz,clima,paraguas',
+  'Colors': 'rojo,azul,amarillo,verde,negro,blanco,morado,rosa,rosado,naranja,dorado,plateado,gris,marrón,violeta,escarlata,color,colores,celeste,moreno,morena,rubia,turquesa,esmeralda,terciopelo',
+  'Places & travel': 'México,España,Madrid,Barcelona,Sevilla,Buenos Aires,Argentina,Colombia,Medellín,Bogotá,Puerto Rico,San Juan,Cuba,La Habana,Venezuela,Caracas,Perú,Lima,Chile,Ecuador,Quito,Guayaquil,Panamá,Miami,Nueva York,Los Ángeles,California,Texas,Portugal,Lisboa,París,Roma,América,tren,avión,carretera,autobús,boleto,mapa,aeropuerto,frontera,montaña,valle,playa,isla,río,océano,mar,desierto,calle,barrio,país,maleta,pasaporte',
+  'Body': 'ojos,manos,pies,cara,pelo,cabello,labios,piel,huesos,sangre,cabeza,mente,alma,hombro,brazos,piernas,rodillas,dedos,espalda,aliento,voz,dientes,boca,latido,cintura,cuello,caderas,pecho,tatuaje',
+  'Time & numbers': 'uno,dos,tres,cuatro,cinco,seis,siete,ocho,nueve,diez,doce,veinte,cien,mil,millón,primero,último,segundo,minuto,hora,semana,año,lunes,martes,miércoles,jueves,domingo,enero,abril,junio,julio,septiembre,diciembre,cumpleaños,Navidad,Año Nuevo,reloj,siglo,futuro,pasado,ahora,otra vez,nunca más,tiempo,momento',
+  'Food & drink': 'azúcar,miel,dulce,pastel,cereza,durazno,manzana,limón,limonada,fresa,plátano,whisky,vino,cerveza,tequila,mezcal,ron,café,té,leche,pan,chocolate,crema,galleta,pizza,sal,pimienta,picante,jugo,coco,agua,mantequilla,papa,tomate,mango,piña,canela,vainilla,palomitas,desayuno,cena,cocina,tortilla,arroz,frijoles,taco,caramelo',
+  'Animals & nature': 'perro,gato,pájaro,caballo,tigre,león,águila,serpiente,lobo,oso,mariposa,abeja,pez,tiburón,mono,paloma,cuervo,árbol,flor,jardín,bosque,campo,hierba,hojas,semilla,piedra,cascada,ola,arena,diamante,zorro,conejo,elefante,araña,dragón,unicornio,gallo,gallina,vaca,cerdo,pato,ballena,delfín,toro,burro,cocodrilo',
+  'Feelings & attitude': 'orgulloso,valiente,miedo,asustado,enojado,cansado,aburrido,nervioso,débil,suerte,bueno,malo,peligroso,famoso,rico,pobre,hambre,sed,borracho,tranquilo,triste,tristeza,alegría,dolor,paz,guerra,luchar,libertad,poder,orgullo,vergüenza,reír,gritar,susurrar,respirar,herida,sanar,bendecido,agradecido,locura,pasión,rabia,ganas,celoso',
+  'Things & places': 'carro,coche,camión,bicicleta,barco,teléfono,celular,televisión,ventana,puerta,pared,cama,cuarto,iglesia,escuela,bar,dinero,dólar,guitarra,piano,tambor,campana,espejo,foto,carta,llave,silla,mesa,zapatos,jeans,sombrero,chaqueta,corona,cadena,collar,cobija,almohada,sofá,balcón,techo,escalera,puente,torre,castillo,hotel,cárcel,hospital,tienda,gasolinera,vela,papel,lápiz,libro,cámara,anillo',
+  'Hard mode': 'eléctrico,fantasma,héroe,superestrella,campeón,máquina,robot,extraterrestre,pirata,vaquero,soldado,rey,reina,príncipe,princesa,doctor,maestro,ladrón,marinero,astronauta,circo,carnaval,revolución,satélite,volcán,avalancha,caleidoscopio,pandereta,canción de cuna,sinfonía,veneno,medicina,vitamina,karma,gravedad,oxígeno,química,matemáticas,ciencia,lotería,casino,paracaídas,submarino,terremoto,cenicienta,sirena,vampiro,zombi,bruja,mago,genio,esmoquin,bikini,bumerán,trampolín,micrófono,audífonos,casete,vinilo,rocola,internet,computadora,correo,selfie,mariachi,piñata,telenovela,chancla,abuela'
+};
+const LES={'Classics':'Clásicos','Love & heartbreak':'Amor y desamor','Party & night':'Fiesta y noche','Sky & weather':'Cielo y clima','Colors':'Colores','Places & travel':'Lugares y viajes','Body':'Cuerpo','Time & numbers':'Tiempo y números','Food & drink':'Comida y bebida','Animals & nature':'Animales y naturaleza','Feelings & attitude':'Sentimientos','Things & places':'Cosas y lugares','Hard mode':'Modo difícil','Your words':'Tus palabras'};
+
+const TX={
+ en:{title:'Sing the word',intro:'Flip a word, then sing any song lyric that has it in it.',packs:'Packs',all:'All',none:'None',sel:' words',yw:'Your own words',ywp:'Separate them with commas or new lines. They stay saved on this device.',ph:'disco, tambourine, grandma',dsp:'Card',both:'Word both ways (tablet flat on the table)',one:'Word one way',timer:'Timer on every card',timerp:'Off by default. The countdown button in the game always works.',off:'Off',sec:' seconds',start:'Start game',resume:'Back to game',pick:'Pick at least one pack',setupB:'Setup',hint:'Tap the card for the next word',back:'Back',next:'Next',cd:'Start countdown',of:' of ',up:"Time's up",fin:'Deck finished, reshuffled',nofs:"Full screen isn't allowed here",fs:'Full screen'},
+ es:{title:'Canta la palabra',intro:'Saca una palabra y canta cualquier canción que la tenga.',packs:'Paquetes',all:'Todos',none:'Ninguno',sel:' palabras',yw:'Tus propias palabras',ywp:'Sepáralas con comas o saltos de línea. Se guardan en este dispositivo.',ph:'abuela, piñata, mariachi',dsp:'Tarjeta',both:'Palabra en dos sentidos (tableta sobre la mesa)',one:'Palabra en un sentido',timer:'Tiempo en cada tarjeta',timerp:'Apagado por defecto. El botón de cuenta regresiva siempre funciona.',off:'No',sec:' segundos',start:'Empezar',resume:'Volver al juego',pick:'Elige al menos un paquete',setupB:'Ajustes',hint:'Toca la tarjeta para la siguiente palabra',back:'Atrás',next:'Siguiente',cd:'Cuenta regresiva',of:' de ',up:'¡Tiempo!',fin:'Mazo terminado, mezclado otra vez',nofs:'No se permite pantalla completa aquí',fs:'Pantalla completa'}
+};
+const KEY='stw.v1';
+let st={on:Object.keys(P).filter(k=>k!=='Hard mode'),custom:'',custom_es:'',lang:'en',two:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+st.timer=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const es=()=>st.lang==='es',t=k=>TX[st.lang][k],lab=k=>es()?(LES[k]||k):k,ck=()=>es()?'custom_es':'custom';
+const list=s=>String(s||'').split(/[,\n]/).map(w=>w.trim()).filter(Boolean);
+const packs=()=>{const src=es()?PES:P,o={};for(const k in src)o[k]=list(src[k]);const c=list(st[ck()]);if(c.length)o['Your words']=c;return o};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let deck=[],i=0,tid=0,t0=0,dirty=true;
+
+function i18n(){
+  document.documentElement.lang=st.lang;document.title=t('title');
+  for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
+  $('custom').placeholder=t('ph');$('custom').value=st[ck()]||'';
+  $('lang').setAttribute('aria-checked',es());$('cdBtn').setAttribute('aria-label',t('cd'));$('fsBtn').setAttribute('aria-label',t('fs'));
+}
+const TIMES=[0,10,15,20,30];
+function renderSetup(){
+  const all=packs();let n=0;
+  $('chips').innerHTML=Object.keys(all).map(k=>{const on=st.on.includes(k);if(on)n+=all[k].length;return '<button type="button" class="chip" data-k="'+esc(k)+'" aria-pressed="'+on+'">'+esc(lab(k))+' <small>'+all[k].length+'</small></button>'}).join('');
+  $('total').textContent=n+t('sel');
+  $('dOpts').innerHTML=[['both',true],['one',false]].map(([k,v])=>'<button type="button" class="chip" data-d="'+v+'" aria-pressed="'+(st.two===v)+'">'+esc(t(k))+'</button>').join('');
+  $('tOpts').innerHTML=TIMES.map(s=>'<button type="button" class="chip" data-t="'+s+'" aria-pressed="'+(st.timer===s)+'">'+(s?s+t('sec'):t('off'))+'</button>').join('');
+  $('warn').hidden=n>0;$('start').disabled=n===0;
+  $('start').textContent=(!dirty&&deck.length)?t('resume'):t('start');
+}
+function build(){
+  const all=packs(),seen=new Set(),out=[];
+  for(const k of Object.keys(all)){if(!st.on.includes(k))continue;
+    for(const w of all[k]){const n=w.toLowerCase();if(!seen.has(n)){seen.add(n);out.push({w,k})}}}
+  for(let j=out.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[out[j],out[r]]=[out[r],out[j]]}
+  deck=out;i=0;dirty=false;
+}
+function show(){
+  const c=deck[i],w=$('word');if(!c)return;
+  for(const e of w.querySelectorAll('.w'))e.textContent=c.w;
+  w.classList.toggle('long',c.w.length>9);w.classList.toggle('two',st.two);
+  $('packName').textContent=lab(c.k);$('count').textContent=(i+1)+t('of')+deck.length;
+  startTimer();
+}
+function anim(fn){
+  const card=$('card');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){fn();return}
+  card.classList.add('out');
+  setTimeout(()=>{fn();card.classList.remove('out');card.classList.add('in');requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('in')))},160);
+}
+function next(){anim(()=>{i++;if(i>=deck.length){build();toast(t('fin'))}show()})}
+function back(){if(i>0)anim(()=>{i--;show()})}
+let actx;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.5);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(e){}}
+function stopTimer(){cancelAnimationFrame(tid);$('bar').style.transform='scaleX(0)';$('timerTxt').textContent='';$('cd').classList.remove('on');$('card').classList.remove('timeup')}
+function startTimer(sec){
+  stopTimer();sec=sec||st.timer;if(!sec)return;
+  t0=performance.now();$('cd').classList.add('on');
+  const tick=now=>{const left=Math.max(0,sec-(now-t0)/1000),n=Math.ceil(left);$('bar').style.transform='scaleX('+(left/sec)+')';$('timerTxt').textContent=n+'s';$('cd').textContent=n;
+    if(left>0)tid=requestAnimationFrame(tick);else{$('card').classList.add('timeup');$('timerTxt').textContent=t('up');beep()}};
+  tid=requestAnimationFrame(tick);
+}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),1800)}
+function go(scr){$('setup').classList.toggle('on',scr==='setup');$('game').classList.toggle('on',scr==='game');if(scr==='setup'){stopTimer();renderSetup()}}
+const touch=()=>{dirty=true;save();renderSetup()};
+
+$('chips').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;st.on=st.on.includes(k)?st.on.filter(x=>x!==k):[...st.on,k];touch()};
+$('allBtn').onclick=()=>{st.on=[...new Set([...Object.keys(P),'Your words'])];touch()};
+$('noneBtn').onclick=()=>{st.on=[];touch()};
+$('custom').oninput=e=>{st[ck()]=e.target.value;if(!st.on.includes('Your words'))st.on.push('Your words');touch()};
+$('dOpts').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.two=b.dataset.d==='true';save();renderSetup()};
+$('tOpts').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.timer=+b.dataset.t;renderSetup()};
+$('lang').onclick=()=>{st.lang=es()?'en':'es';dirty=true;save();i18n();renderSetup()};
+$('start').onclick=()=>{if(dirty||!deck.length)build();go('game');show()};
+$('menu').onclick=()=>go('setup');
+$('card').onclick=next;$('next').onclick=next;$('back').onclick=back;
+$('cdBtn').onclick=()=>startTimer(10);
+$('card').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
+document.addEventListener('keydown',e=>{if(!$('game').classList.contains('on'))return;
+  if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft')back();else if(e.key==='Escape')go('setup')});
+const fs=$('fsBtn'),de=document.documentElement;
+if(!de.requestFullscreen&&!de.webkitRequestFullscreen)fs.hidden=true;
+fs.onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de)}}catch(e){toast(t('nofs'))}};
+i18n();renderSetup();
+}
+</script>
+</body>
+</html>
